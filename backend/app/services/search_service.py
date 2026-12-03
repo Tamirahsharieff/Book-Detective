@@ -1,4 +1,5 @@
 import re
+
 from sqlalchemy.orm import Session
 
 from backend.app.models.book_db import BookDB
@@ -8,6 +9,26 @@ from backend.app.models.clue import BookClue
 def get_words(text):
     """Convert text into lowercase words."""
     return set(re.findall(r"\b[a-zA-Z]{3,}\b", text.lower()))
+
+
+def find_conflicting_words(clue_text, matched_words):
+    """Identify matched book words that the user explicitly denies."""
+    text = clue_text.lower()
+    conflicting_words = []
+
+    for word in matched_words:
+        pattern = (
+            r"\b(?:not|no|never|without|isn't|wasn't|"
+            r"doesn't|didn't)\b"
+            r"(?:\s+\w+){0,3}\s+"
+            + re.escape(word)
+            + r"\b"
+        )
+
+        if re.search(pattern, text):
+            conflicting_words.append(word)
+
+    return conflicting_words
 
 
 def search_books(
@@ -39,7 +60,10 @@ def search_books(
     for book in books:
         total_score = 0
         total_weight = 0
+
         matching_clues = []
+        unmatched_clues = []
+        conflicting_clues = []
 
         for clue in clues:
             clue_words = get_words(clue.description)
@@ -53,7 +77,9 @@ def search_books(
                 value = getattr(book, field, None)
 
                 if isinstance(value, list):
-                    searchable_text.extend(str(item) for item in value)
+                    searchable_text.extend(
+                        str(item) for item in value
+                    )
                 elif value:
                     searchable_text.append(str(value))
 
@@ -61,17 +87,43 @@ def search_books(
 
             matched_words = clue_words.intersection(book_words)
 
-            match_score = len(matched_words) / len(clue_words)
+            conflict_words = find_conflicting_words(
+                clue.description,
+                matched_words
+            )
+
+            positive_matches = matched_words - set(conflict_words)
 
             weight = confidence_weights[clue.confidence]
 
-            total_score += match_score * weight
-            total_weight += weight
+            if conflict_words:
+                conflicting_clues.append({
+                    "clue": clue.description,
+                    "conflicting_words": sorted(conflict_words),
+                    "confidence": clue.confidence,
+                    "status": "conflicting"
+                })
 
-            if matched_words:
+            if positive_matches:
+                match_score = (
+                    len(positive_matches) / len(clue_words)
+                )
+
+                total_score += match_score * weight
+                total_weight += weight
+
                 matching_clues.append({
                     "clue": clue.description,
-                    "matched_words": sorted(matched_words)
+                    "matched_words": sorted(positive_matches),
+                    "confidence": clue.confidence,
+                    "status": "matched"
+                })
+
+            elif not conflict_words:
+                unmatched_clues.append({
+                    "clue": clue.description,
+                    "confidence": clue.confidence,
+                    "status": "no_match"
                 })
 
         if total_weight > 0:
@@ -84,7 +136,9 @@ def search_books(
                     "authors": book.authors,
                     "description": book.description,
                     "similarity_score": round(final_score, 2),
-                    "matching_evidence": matching_clues
+                    "matching_evidence": matching_clues,
+                    "unmatched_clues": unmatched_clues,
+                    "conflicting_clues": conflicting_clues
                 })
 
     results.sort(
