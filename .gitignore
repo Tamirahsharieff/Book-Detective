@@ -12,3 +12,17 @@ _pycache_/
 # IDE and system files
 .vscode/
 .DS_Store
+
+# Python virtual environment
+book_venv/
+
+# Frontend dependencies
+frontend/node_modules/
+
+# Environment files
+.env
+.env.*
+
+# Build output
+frontend/dist/
+frontend/build/

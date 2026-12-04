@@ -42,3 +42,21 @@ def find_books(
         "total_clues": len(request.clues),
         "results": results
     }
+
+
+@router.post("/refine")
+def refine_search(
+    request: BookSearchRequest,
+    db: Session = Depends(get_db)
+):
+    results = search_books(
+        db=db,
+        clues=request.clues,
+        max_results=request.max_results
+    )
+
+    return {
+        "message": "Search refined successfully!",
+        "total_clues": len(request.clues),
+        "results": results
+    }

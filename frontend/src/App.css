@@ -1,0 +1,400 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #eee5d2;
+  background: #101b17;
+
+  --forest: #14251e;
+  --forest-light: #20372c;
+  --burgundy: #542a35;
+  --burgundy-dark: #351c25;
+  --gold: #c6a76b;
+  --gold-light: #e3c995;
+  --cream: #eee5d2;
+  --muted: #b5aa96;
+  --border: rgba(198, 167, 107, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 10%, rgba(77, 52, 47, 0.38), transparent 45%),
+    linear-gradient(135deg, #101b17, #17271f 55%, #101914);
+  color: var(--cream);
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+/* MAIN APP */
+
+.app {
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  min-height: 92px;
+  padding: 18px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+  background: rgba(10, 19, 15, 0.92);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.22);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--gold-light);
+  font-size: 28px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(198, 167, 107, 0.08);
+}
+
+.brand h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  letter-spacing: 3px;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+}
+
+.navbar-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+  width: min(100% - 40px, 1050px);
+  margin: 0 auto;
+  padding: 105px 0 100px;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+/* INTRODUCTION */
+
+.tagline {
+  display: inline-block;
+  margin-bottom: 25px;
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  color: var(--gold-light);
+  font-size: 10px;
+  letter-spacing: 4px;
+  font-weight: 600;
+  background: rgba(198, 167, 107, 0.06);
+}
+
+.main-content > h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(55px, 8vw, 94px);
+  line-height: 0.96;
+  font-weight: 500;
+  letter-spacing: -2px;
+  color: var(--cream);
+  margin-bottom: 28px;
+}
+
+.intro {
+  max-width: 660px;
+  margin: 0 auto 65px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* MEMORY RECONSTRUCTION ROOM */
+
+.clue-box {
+  max-width: 790px;
+  margin: 0 auto;
+  padding: 48px;
+  text-align: left;
+  position: relative;
+  background:
+    linear-gradient(145deg, rgba(35, 54, 43, 0.97), rgba(20, 32, 26, 0.98));
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.32),
+    inset 0 0 35px rgba(198, 167, 107, 0.025);
+}
+
+.clue-box::before {
+  content: "✦";
+  position: absolute;
+  top: 17px;
+  right: 22px;
+  color: var(--gold);
+  font-size: 19px;
+}
+
+.clue-box::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid rgba(198, 167, 107, 0.09);
+  pointer-events: none;
+}
+
+.clue-box h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-bottom: 10px;
+}
+
+.clue-box > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 25px;
+}
+
+/* TEXT AREA */
+
+.clue-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 155px;
+  resize: vertical;
+  padding: 20px;
+  color: var(--cream);
+  background: rgba(9, 17, 13, 0.65);
+  border: 1px solid rgba(198, 167, 107, 0.32);
+  border-radius: 3px;
+  outline: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  line-height: 1.6;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.clue-box textarea::placeholder {
+  color: #887f70;
+  font-style: italic;
+}
+
+.clue-box textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(198, 167, 107, 0.09);
+}
+
+/* BUTTON */
+
+.clue-box button {
+  margin-top: 22px;
+  padding: 14px 28px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #72503a, #51313a);
+  color: #fff1d5;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.clue-box button:hover {
+  background: linear-gradient(135deg, #a17a4b, #70414b);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 9px 25px rgba(0, 0, 0, 0.25);
+}
+
+.clue-box button:active {
+  transform: translateY(0);
+}
+
+/* CLUE LIST */
+
+.clue-list {
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+}
+
+.clue-list h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  color: var(--gold-light);
+  margin-bottom: 17px;
+}
+
+.clue-list p {
+  padding: 15px 18px;
+  margin-bottom: 10px;
+  color: var(--cream);
+  font-size: 14px;
+  line-height: 1.7;
+  background: rgba(9, 17, 13, 0.5);
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+}
+
+/* SELECTION */
+
+::selection {
+  background: var(--gold);
+  color: #101b17;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 700px) {
+  .navbar {
+    padding: 17px 6%;
+    min-height: 75px;
+  }
+
+  .brand h2 {
+    font-size: 21px;
+    letter-spacing: 2px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
+  }
+
+  .brand small {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .navbar-tagline {
+    display: none;
+  }
+
+  .main-content {
+    padding: 75px 0 65px;
+  }
+
+  .main-content > h1 {
+    font-size: 58px;
+  }
+
+  .intro {
+    font-size: 14px;
+    margin-bottom: 45px;
+  }
+
+  .clue-box {
+    padding: 35px 23px;
+  }
+
+  .clue-box h2 {
+    font-size: 30px;
+  }
+
+  .clue-box textarea {
+    min-height: 135px;
+  }
+}
+
+@media (max-width: 400px) {
+  .main-content > h1 {
+    font-size: 49px;
+  }
+
+  .clue-box {
+    padding: 30px 18px;
+  }
+
+  .tagline {
+    font-size: 9px;
+    letter-spacing: 2.5px;
+  }
+}
+/* ACTUAL NAVBAR BRANDING FIX */
+
+.navbar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  background: #151b17 !important;
+  padding: 24px 6% !important;
+}
+
+.navbar h2 {
+  color: #e8c987 !important;
+  -webkit-text-fill-color: #e8c987 !important;
+  font-family: Georgia, serif !important;
+  font-size: 30px !important;
+  font-weight: bold !important;
+  letter-spacing: 1.5px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  margin: 0 !important;
+  text-shadow: 0 0 12px rgba(232, 201, 135, 0.25);
+}
+
+.navbar span {
+  color: #d5c5a5 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}

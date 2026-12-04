@@ -6,14 +6,32 @@ from backend.app.models.book_db import BookDB
 from backend.app.models.clue import BookClue
 
 
+# Common words that should not count as meaningful matches.
+STOP_WORDS = {
+    "the", "and", "for", "with", "from", "that", "this",
+    "there", "their", "they", "them", "then", "when",
+    "where", "what", "which", "while", "who", "how",
+    "has", "have", "had", "was", "were", "are", "is",
+    "been", "being", "into", "onto", "over", "under",
+    "about", "after", "before", "during", "through",
+    "between", "within", "without", "some", "many",
+    "much", "more", "most", "very", "just", "also",
+    "story", "book", "novel", "tale", "takes", "place"
+}
+
+
 def get_words(text):
-    """Convert text into lowercase words."""
-    return set(re.findall(r"\b[a-zA-Z]{3,}\b", text.lower()))
+    """Extract meaningful lowercase words from text."""
+    words = set(
+        re.findall(r"\b[a-zA-Z]{3,}\b", str(text or "").lower())
+    )
+
+    return words - STOP_WORDS
 
 
 def find_conflicting_words(clue_text, matched_words):
-    """Identify matched book words that the user explicitly denies."""
-    text = clue_text.lower()
+    """Identify words the user explicitly denies."""
+    text = str(clue_text or "").lower()
     conflicting_words = []
 
     for word in matched_words:
@@ -71,9 +89,15 @@ def search_books(
             if not clue_words:
                 continue
 
+            weight = confidence_weights.get(
+                clue.confidence, 0.7
+            )
+
+            total_weight += weight
+
             searchable_text = []
 
-            for field in field_mapping[clue.clue_type]:
+            for field in field_mapping.get(clue.clue_type, []):
                 value = getattr(book, field, None)
 
                 if isinstance(value, list):
@@ -94,8 +118,6 @@ def search_books(
 
             positive_matches = matched_words - set(conflict_words)
 
-            weight = confidence_weights[clue.confidence]
-
             if conflict_words:
                 conflicting_clues.append({
                     "clue": clue.description,
@@ -109,8 +131,17 @@ def search_books(
                     len(positive_matches) / len(clue_words)
                 )
 
+                # Avoid treating one weak shared word as
+                # strong evidence for a longer clue.
+                if len(clue_words) > 2 and match_score < 0.30:
+                    unmatched_clues.append({
+                        "clue": clue.description,
+                        "confidence": clue.confidence,
+                        "status": "no_match"
+                    })
+                    continue
+
                 total_score += match_score * weight
-                total_weight += weight
 
                 matching_clues.append({
                     "clue": clue.description,
@@ -126,20 +157,19 @@ def search_books(
                     "status": "no_match"
                 })
 
-        if total_weight > 0:
+        if total_weight > 0 and matching_clues:
             final_score = (total_score / total_weight) * 100
 
-            if final_score > 0:
-                results.append({
-                    "book_id": book.id,
-                    "title": book.title,
-                    "authors": book.authors,
-                    "description": book.description,
-                    "similarity_score": round(final_score, 2),
-                    "matching_evidence": matching_clues,
-                    "unmatched_clues": unmatched_clues,
-                    "conflicting_clues": conflicting_clues
-                })
+            results.append({
+                "book_id": book.id,
+                "title": book.title,
+                "authors": book.authors,
+                "description": book.description,
+                "similarity_score": round(final_score, 2),
+                "matching_evidence": matching_clues,
+                "unmatched_clues": unmatched_clues,
+                "conflicting_clues": conflicting_clues
+            })
 
     results.sort(
         key=lambda item: item["similarity_score"],
